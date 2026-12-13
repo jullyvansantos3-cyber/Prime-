@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Prime TV Prime BR</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.15/dist/hls.min.js"></script>
+  <style>
+    :root {
+      --bg: #070A10;
+      --card: #101520;
+      --card-2: #171E2E;
+      --border: rgba(255,255,255,0.09);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --caramel: #D4843E;
+      --caramel-light: #F4C794;
+      --live: #EF4444;
+      --blue: #38BDF8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 74px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #05070B;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dog-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #000000;
+      border: 1.5px solid var(--caramel);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-name {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+      color: #FFFFFF;
+    }
+    .brand-tag {
+      font-size: 10px;
+      color: var(--caramel-light);
+      font-weight: 600;
+    }
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-caramel {
+      background: linear-gradient(135deg, #E59B54, #C9732B);
+      color: #090603;
+      border: none;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-dark {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .player-wrap {
+      background: #000;
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 340px;
+      border-bottom: 1px solid var(--border);
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+      display: block;
+    }
+    .player-hud {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+    .live-pill {
+      background: rgba(239, 68, 68, 0.9);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .stream-title-bar {
+      padding: 10px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .st-title { font-weight: 700; font-size: 14px; }
+    .st-sub { font-size: 11px; color: var(--muted); }
+    .zapping-controls {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr 1fr;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #0B0F19;
+      border-bottom: 1px solid var(--border);
+    }
+    .zap-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .zap-btn.active {
+      border-color: var(--caramel);
+      color: var(--caramel-light);
+    }
+    .ch-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-weight: 800;
+      font-size: 12px;
+    }
+    .ch-box button {
+      background: transparent;
+      border: none;
+      color: var(--caramel-light);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tracks-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .track-box {
+      background: var(--card-2);
+      border-radius: 9px;
+      padding: 8px;
+      border: 1px solid var(--border);
+    }
+    .track-head { font-size: 10px; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pill {
+      background: #0B0F19;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--caramel);
+      color: #090603;
+      font-weight: 800;
+      border-color: var(--caramel);
+    }
+    .view { display: none; padding: 12px 14px; }
+    .view.active { display: block; }
+    .hero-card {
+      background: linear-gradient(135deg, #1E130A 0%, #162136 100%);
+      border: 1px solid rgba(212, 132, 62, 0.45);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .hero-badge {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--caramel-light);
+      letter-spacing: 0.6px;
+    }
+    .hero-title { font-size: 18px; font-weight: 800; margin: 4px 0; }
+    .hero-desc { font-size: 12px; color: #CBD5E1; margin-bottom: 10px; }
+    .row-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin: 12px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .h-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .poster-card {
+      min-width: 132px;
+      max-width: 132px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .poster-card.playing { border-color: var(--caramel); }
+    .poster-art {
+      height: 74px;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      margin-bottom: 7px;
+      background: linear-gradient(145deg, #27190E, #0B101B);
+    }
+    .p-tag {
+      font-size: 9px;
+      font-weight: 800;
+      background: rgba(0,0,0,0.65);
+      color: var(--caramel-light);
+      padding: 2px 6px;
+      border-radius: 5px;
+      align-self: flex-start;
+    }
+    .p-name { font-size: 12px; font-weight: 700; line-height: 1.2; }
+    .p-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .epg-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .epg-now {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    input, textarea, select {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 8px;
+      outline: none;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #05070B;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+      z-index: 40;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--caramel-light); }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      display: none;
+      place-items: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal.open { display: grid; }
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--caramel);
+      border-radius: 14px;
+      padding: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .tab-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-pill {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tab-pill.active { background: var(--caramel); color: #090603; }
+    .status-banner {
+      font-size: 12px;
+      color: var(--caramel-light);
+      margin-top: 6px;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="dog-logo" aria-label="Logo Cachorro Caramelo">
+        <svg width="30" height="30" viewBox="0 0 108 108">
+          <rect width="108" height="108" rx="20" fill="#000000"/>
+          <path fill="#A85D22" d="M34,34 C24,35 20,52 24,64 C27,70 33,67 36,58 C38,50 38,40 34,34 Z"/>
+          <path fill="#A85D22" d="M74,34 C84,35 88,52 84,64 C81,70 75,67 72,58 C70,50 70,40 74,34 Z"/>
+          <path fill="#D4843E" d="M54,28 C38,28 31,40 31,55 C31,71 41,80 54,80 C67,80 77,71 77,55 C77,40 70,28 54,28 Z"/>
+          <path fill="#F4C794" d="M54,54 C45,54 40,60 41,68 C42,74 48,77 54,77 C60,77 66,74 67,68 C68,60 63,54 54,54 Z"/>
+          <circle cx="44" cy="47" r="3.5" fill="#140D08"/>
+          <circle cx="64" cy="47" r="3.5" fill="#140D08"/>
+          <path fill="#1A110B" d="M48,58 C48,55.5 60,55.5 60,58 C60,61.5 56.5,64 54,64 C51.5,64 48,61.5 48,58 Z"/>
+          <path fill="#E05A6D" d="M50,70 C50,75 58,75 58,70 Z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Prime TV Prime BR</div>
+        <div class="brand-tag">Sem Bloqueio • M3U & Xtream Nativo</div>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn-caramel" id="openImportBtn" type="button">+ Adicionar Lista</button>
+    </div>
+  </header>
+
+  <div class="player-wrap">
+    <video id="videoPlayer" controls playsinline autoplay></video>
+    <div class="player-hud">
+      <span class="live-pill" id="hudBadge">LIVE</span>
+      <span class="live-pill" style="background:rgba(0,0,0,0.75);border:1px solid #D4843E;color:#F4C794;" id="hudCh">CH 101</span>
+    </div>
+  </div>
+
+  <div class="stream-title-bar">
+    <div>
+      <div class="st-title" id="nowTitle">Sky Sports Main Event</div>
+      <div class="st-sub" id="nowSub">Premier League: Liverpool vs. Man City</div>
+    </div>
+    <button class="btn-dark" id="retryNativeBtn" type="button" title="Forçar conexão direta">Reconectar</button>
+  </div>
+
+  <div class="zapping-controls">
+    <button class="zap-btn" id="favBtn" type="button">★ Favorito</button>
+    <div class="ch-box">
+      <button id="prevChBtn" type="button">▲</button>
+      <span id="chLabel">101</span>
+      <button id="nextChBtn" type="button">▼</button>
+    </div>
+    <button class="zap-btn" id="recBtn" type="button">● Gravar</button>
+    <button class="zap-btn" id="infoBtn" type="button">ⓘ Info</button>
+  </div>
+
+  <div class="tracks-panel">
+    <div class="track-box">
+      <div class="track-head">Audio</div>
+      <div class="pill-row" id="audioRow"></div>
+    </div>
+    <div class="track-box">
+      <div class="track-head">Subtitles</div>
+      <div class="pill-row" id="subRow"></div>
+    </div>
+  </div>
+
+  <section id="view-home" class="view active">
+    <div class="hero-card">
+      <div class="hero-badge">DESTAQUE • PRIME TV PRIME BR</div>
+      <div class="hero-title" id="heroTitle">House of the Dragon - Season 2</div>
+      <div class="hero-desc" id="heroDesc">Suporte total a listas M3U, M3U8 e Xtream Codes sem bloqueio de domínio.</div>
+      <button class="btn-caramel" id="heroPlayBtn" type="button">▶ Assistir Agora</button>
+    </div>
+
+    <div class="row-title"><span>1. LIVE TV | Now Playing</span><span style="color:var(--muted);font-size:11px;" id="countLive"></span></div>
+    <div class="h-scroll" id="rowLive"></div>
+
+    <div class="row-title"><span>2. POPULAR MOVIES</span><span style="color:var(--muted);font-size:11px;" id="countMovies"></span></div>
+    <div class="h-scroll" id="rowMovies"></div>
+
+    <div class="row-title"><span>3. TRENDING SERIES</span><span style="color:var(--muted);font-size:11px;" id="countSeries"></span></div>
+    <div class="h-scroll" id="rowSeries"></div>
+
+    <div class="row-title"><span>4. FOR KIDS & FAMILY</span><span style="color:var(--muted);font-size:11px;" id="countKids"></span></div>
+    <div class="h-scroll" id="rowKids"></div>
+  </section>
+
+  <section id="view-guide" class="view">
+    <div class="row-title"><span>EPG • Programação Ao Vivo</span><span class="epg-now">NOW</span></div>
+    <div id="epgList"></div>
+  </section>
+
+  <section id="view-recordings" class="view">
+    <div class="row-title"><span>Canais Favoritos</span></div>
+    <div id="favList"></div>
+    <div class="row-title"><span>Gravações</span></div>
+    <div id="recList"></div>
+  </section>
+
+  <section id="view-search" class="view">
+    <input type="text" id="searchInput" placeholder="Buscar canal, filme ou série na sua lista..." />
+    <div id="searchResults"></div>
+  </section>
+
+  <section id="view-profile" class="view">
+    <div class="hero-card">
+      <div class="hero-badge">CONFIGURAÇÕES DE REDE & USER-AGENT</div>
+      <div class="hero-title">Motor Anti-Bloqueio Nativo</div>
+      <div class="hero-desc">Escolha o User-Agent usado para carregar playlists e canais sem bloqueio:</div>
+      <select id="uaSelect">
+        <option value="IPTVSmartersPlayer">IPTV Smarters Player (Recomendado)</option>
+        <option value="VLC/3.0.18 LibVLC/3.0.18">VLC Media Player 3.0</option>
+        <option value="ExoPlayerLib/2.19.1">Android ExoPlayer</option>
+        <option value="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36">Chrome Android</option>
+      </select>
+      <button class="btn-dark" id="clearListsBtn" type="button" style="width:100%;margin-top:6px;">Limpar Listas Salvas (Restaurar Padrão)</button>
+    </div>
+  </section>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="home" type="button"><span>⌂</span><span>Home</span></button>
+    <button class="nav-btn" data-view="guide" type="button"><span>☰</span><span>TV Guide</span></button>
+    <button class="nav-btn" data-view="recordings" type="button"><span>●</span><span>Recordings</span></button>
+    <button class="nav-btn" data-view="search" type="button"><span>⌕</span><span>Search</span></button>
+    <button class="nav-btn" data-view="profile" type="button"><span>☺</span><span>Profile</span></button>
+  </nav>
+
+  <div class="modal" id="importModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong style="font-size:15px;">Adicionar Lista IPTV (Sem Bloqueio)</strong>
+        <button class="btn-dark" id="closeModalBtn" type="button">✕</button>
+      </div>
+
+      <div class="tab-row">
+        <button class="tab-pill active" id="tabM3u" type="button">Link M3U / Texto</button>
+        <button class="tab-pill" id="tabXtream" type="button">Xtream Codes</button>
+      </div>
+
+      <div id="boxM3u">
+        <input type="text" id="m3uUrlInput" placeholder="Cole a URL M3U ou M3U8 aqui (http://...)" />
+        <textarea id="m3uRawInput" rows="5" placeholder="Ou cole o conteúdo #EXTM3U aqui..."></textarea>
+        <button class="btn-caramel" id="loadM3uBtn" type="button" style="width:100%;">Carregar Lista M3U</button>
+      </div>
+
+      <div id="boxXtream" style="display:none;">
+        <input type="text" id="xtHost" placeholder="Servidor / URL (ex: http://servidor.com:8080)" />
+        <input type="text" id="xtUser" placeholder="Usuário" />
+        <input type="password" id="xtPass" placeholder="Senha" />
+        <button class="btn-caramel" id="loadXtreamBtn" type="button" style="width:100%;">Conectar Xtream Codes</button>
+      </div>
+
+      <div class="status-banner" id="importStatus"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_ITEMS = [
+      { id: "101", ch: "101", title: "Sky Sports Main Event", sub: "Premier League: Liverpool vs. Man City", cat: "Live TV", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "NOW" },
+      { id: "102", ch: "102", title: "BBC One HD", sub: "The One Show • News at Ten", cat: "Live TV", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "LIVE" },
+      { id: "103", ch: "103", title: "BT Sport 1", sub: "Bundesliga Highlights", cat: "Live TV", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "LIVE" },
+      { id: "104", ch: "104", title: "Eurosport 1", sub: "Tour de France", cat: "Live TV", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "LIVE" },
+      { id: "105", ch: "105", title: "CNN Int'l", sub: "Breaking World News", cat: "Live TV", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "LIVE" },
+      { id: "106", ch: "106", title: "Discovery", sub: "Expeditions & Science", cat: "Live TV", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "HD" },
+      { id: "201", ch: "201", title: "Oppenheimer", sub: "Popular Movies • Drama", cat: "Popular Movies", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "MOVIE" },
+      { id: "202", ch: "202", title: "Barbie", sub: "Popular Movies • Comedy", cat: "Popular Movies", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "MOVIE" },
+      { id: "301", ch: "301", title: "House of the Dragon S2", sub: "Trending Series • Fantasy", cat: "Trending Series", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "SERIES" },
+      { id: "302", ch: "302", title: "The Last of Us", sub: "Trending Series • Action", cat: "Trending Series", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "SERIES" },
+      { id: "303", ch: "303", title: "Ted Lasso", sub: "Trending Series • Comedy", cat: "Trending Series", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "SERIES" },
+      { id: "401", ch: "401", title: "Bluey", sub: "For Kids & Family", cat: "For Kids & Family", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "KIDS" },
+      { id: "402", ch: "402", title: "SpongeBob", sub: "For Kids & Family", cat: "For Kids & Family", url: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8", badge: "KIDS" }
+    ];
+
+    let items = JSON.parse(localStorage.getItem("prime_tv_items") || "null") || [...DEFAULT_ITEMS];
+    let favorites = new Set(JSON.parse(localStorage.getItem("prime_tv_favs") || '["101","301"]'));
+    let recordings = new Set(JSON.parse(localStorage.getItem("prime_tv_recs") || '["101"]'));
+    let activeId = items[0] ? items[0].id : "101";
+    let audioTrack = "Português / Original";
+    let subTrack = "Português [CC]";
+    let hls = null;
+
+    function saveState() {
+      localStorage.setItem("prime_tv_items", JSON.stringify(items));
+      localStorage.setItem("prime_tv_favs", JSON.stringify([...favorites]));
+      localStorage.setItem("prime_tv_recs", JSON.stringify([...recordings]));
+    }
+
+    async function universalFetch(url) {
+      const ua = document.getElementById("uaSelect").value;
+      if (window.AndroidNativeBridge && typeof window.AndroidNativeBridge.fetchUrl === "function") {
+        const res = window.AndroidNativeBridge.fetchUrl(url, ua);
+        if (res && res.startsWith("ERROR:")) throw new Error(res);
+        return res;
+      }
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      return await resp.text();
+    }
+
+    function parseM3U(rawText) {
+      const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      let meta = null;
+      let counter = 500;
+      for (const line of lines) {
+        if (line.startsWith("#EXTINF:")) {
+          counter++;
+          const nameMatch = line.match(/,(.+)$/);
+          const title = nameMatch ? nameMatch[1].trim() : "Canal " + counter;
+          const grpMatch = line.match(/group-title="([^"]+)"/i);
+          const grp = grpMatch ? grpMatch[1].trim() : "Live TV";
+          const low = grp.toLowerCase();
+          let cat = "Live TV";
+          if (low.includes("filme") || low.includes("movie") || low.includes("vod")) cat = "Popular Movies";
+          else if (low.includes("serie") || low.includes("série") || low.includes("series")) cat = "Trending Series";
+          else if (low.includes("kid") || low.includes("infantil") || low.includes("desenho")) cat = "For Kids & Family";
+
+          meta = {
+            id: "m3u-" + counter + "-" + Math.random().toString(36).slice(2, 6),
+            ch: String(counter),
+            title,
+            sub: grp,
+            cat,
+            url: "",
+            badge: cat === "Live TV" ? "LIVE" : "VOD"
+          };
+        } else if (!line.startsWith("#") && meta) {
+          meta.url = line;
+          parsed.push(meta);
+          meta = null;
+        }
+      }
+      return parsed;
+    }
+
+    function playChannel(id) {
+      const item = items.find(i => i.id === id) || items[0];
+      if (!item) return;
+      activeId = item.id;
+
+      document.getElementById("hudBadge").textContent = item.badge || "LIVE";
+      document.getElementById("hudCh").textContent = "CH " + item.ch;
+      document.getElementById("chLabel").textContent = item.ch;
+      document.getElementById("nowTitle").textContent = item.title;
+      document.getElementById("nowSub").textContent = item.sub;
+      document.getElementById("favBtn").classList.toggle("active", favorites.has(item.id));
+      document.getElementById("recBtn").classList.toggle("active", recordings.has(item.id));
+
+      const video = document.getElementById("videoPlayer");
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+
+      const streamUrl = item.url;
+      if ((streamUrl.includes(".m3u8") || !streamUrl.endsWith(".mp4")) && window.Hls && Hls.isSupported()) {
+        hls = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true,
+          maxBufferLength: 30
+        });
+        hls.loadSource(streamUrl);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          video.play().catch(() => {});
+        });
+        hls.on(Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            video.src = streamUrl;
+            video.play().catch(() => {});
+          }
+        });
+      } else {
+        video.src = streamUrl;
+        video.play().catch(() => {});
+      }
+
+      renderAll();
+    }
+
+    function renderTracks() {
+      const audios = ["Português / Original", "English [Original]", "Spanish"];
+      const subs = ["Português [CC]", "English [CC]", "Off"];
+      document.getElementById("audioRow").innerHTML = audios.map(a =>
+        `<button class="pill ${audioTrack === a ? 'active' : ''}" onclick="setAudio('${a}')">${a}</button>`
+      ).join("");
+      document.getElementById("subRow").innerHTML = subs.map(s =>
+        `<button class="pill ${subTrack === s ? 'active' : ''}" onclick="setSub('${s}')">${s}</button>`
+      ).join("");
+    }
+
+    window.setAudio = (a) => { audioTrack = a; renderTracks(); };
+    window.setSub = (s) => { subTrack = s; renderTracks(); };
+
+    function renderRow(elId, countId, catName) {
+      const list = items.filter(i => i.cat === catName);
+      document.getElementById(countId).textContent = list.length + " itens";
+      document.getElementById(elId).innerHTML = list.slice(0, 60).map(item => `
+        <div class="poster-card ${item.id === activeId ? 'playing' : ''}" onclick="playChannel('${item.id}')">
+          <div class="poster-art">
+            <span class="p-tag">${item.badge}</span>
+            <div class="p-name">${item.title}</div>
+          </div>
+          <div class="p-sub">${item.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderAll() {
+      renderTracks();
+      renderRow("rowLive", "countLive", "Live TV");
+      renderRow("rowMovies", "countMovies", "Popular Movies");
+      renderRow("rowSeries", "countSeries", "Trending Series");
+      renderRow("rowKids", "countKids", "For Kids & Family");
+
+      document.getElementById("epgList").innerHTML = items.slice(0, 40).map(i => `
+        <div class="epg-item" onclick="playChannel('${i.id}')">
+          <div>
+            <strong>CH ${i.ch} • ${i.title}</strong>
+            <div class="st-sub">${i.sub}</div>
+          </div>
+          <span class="epg-now">NOW</span>
+        </div>
+      `).join("");
+
+      const favItems = items.filter(i => favorites.has(i.id));
+      document.getElementById("favList").innerHTML = favItems.length
+        ? favItems.map(i => `<div class="epg-item" onclick="playChannel('${i.id}')"><strong>${i.title}</strong><span class="epg-now">PLAY</span></div>`).join("")
+        : `<div class="st-sub">Nenhum favorito ainda.</div>`;
+
+      const recItems = items.filter(i => recordings.has(i.id));
+      document.getElementById("recList").innerHTML = recItems.length
+        ? recItems.map(i => `<div class="epg-item" onclick="playChannel('${i.id}')"><strong>${i.title}</strong><span class="epg-now">REC</span></div>`).join("")
+        : `<div class="st-sub">Nenhuma gravação agendada.</div>`;
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const v = btn.dataset.view;
+        document.querySelectorAll(".view").forEach(sec => sec.classList.toggle("active", sec.id === "view-" + v));
+      });
+    });
+
+    document.getElementById("prevChBtn").onclick = () => {
+      const idx = items.findIndex(i => i.id === activeId);
+      playChannel(items[(idx - 1 + items.length) % items.length].id);
+    };
+    document.getElementById("nextChBtn").onclick = () => {
+      const idx = items.findIndex(i => i.id === activeId);
+      playChannel(items[(idx + 1) % items.length].id);
+    };
+    document.getElementById("favBtn").onclick = () => {
+      if (favorites.has(activeId)) favorites.delete(activeId);
+      else favorites.add(activeId);
+      saveState();
+      playChannel(activeId);
+    };
+    document.getElementById("recBtn").onclick = () => {
+      if (recordings.has(activeId)) recordings.delete(activeId);
+      else recordings.add(activeId);
+      saveState();
+      playChannel(activeId);
+    };
+    document.getElementById("retryNativeBtn").onclick = () => playChannel(activeId);
+    document.getElementById("heroPlayBtn").onclick = () => {
+      const feat = items.find(i => i.cat === "Trending Series") || items[0];
+      if (feat) playChannel(feat.id);
+    };
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      const res = q ? items.filter(i => i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q)) : items.slice(0, 30);
+      document.getElementById("searchResults").innerHTML = res.slice(0, 50).map(i => `
+        <div class="epg-item" onclick="playChannel('${i.id}')">
+          <div><strong>${i.title}</strong><div class="st-sub">${i.cat} • ${i.sub}</div></div>
+          <span class="epg-now">▶</span>
+        </div>
+      `).join("");
+    });
+
+    const modal = document.getElementById("importModal");
+    document.getElementById("openImportBtn").onclick = () => modal.classList.add("open");
+    document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
+    document.getElementById("tabM3u").onclick = () => {
+      document.getElementById("tabM3u").classList.add("active");
+      document.getElementById("tabXtream").classList.remove("active");
+      document.getElementById("boxM3u").style.display = "block";
+      document.getElementById("boxXtream").style.display = "none";
+    };
+    document.getElementById("tabXtream").onclick = () => {
+      document.getElementById("tabXtream").classList.add("active");
+      document.getElementById("tabM3u").classList.remove("active");
+      document.getElementById("boxXtream").style.display = "block";
+      document.getElementById("boxM3u").style.display = "none";
+    };
+
+    document.getElementById("loadM3uBtn").onclick = async () => {
+      const status = document.getElementById("importStatus");
+      const url = document.getElementById("m3uUrlInput").value.trim();
+      let raw = document.getElementById("m3uRawInput").value.trim();
+      try {
+        status.textContent = "Baixando lista sem bloqueio...";
+        if (url && !raw) {
+          raw = await universalFetch(url);
+        }
+        const parsed = parseM3U(raw);
+        if (!parsed.length) throw new Error("Nenhum canal encontrado na lista M3U.");
+        items = [...parsed, ...items];
+        saveState();
+        renderAll();
+        playChannel(parsed[0].id);
+        status.textContent = `Sucesso! ${parsed.length} canais/filmes carregados.`;
+        setTimeout(() => modal.classList.remove("open"), 700);
+      } catch (err) {
+        status.textContent = "Erro: " + err.message;
+      }
+    };
+
+    document.getElementById("loadXtreamBtn").onclick = async () => {
+      const status = document.getElementById("importStatus");
+      const host = document.getElementById("xtHost").value.trim().replace(/\/+$/, "");
+      const user = document.getElementById("xtUser").value.trim();
+      const pass = document.getElementById("xtPass").value.trim();
+      if (!host || !user || !pass) {
+        status.textContent = "Preencha Servidor, Usuário e Senha.";
+        return;
+      }
+      try {
+        status.textContent = "Conectando ao Xtream Codes (M3U Plus)...";
+        const m3uLink = `${host}/get.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&type=m3u_plus&output=ts`;
+        const raw = await universalFetch(m3uLink);
+        const parsed = parseM3U(raw);
+        if (!parsed.length) throw new Error("Lista vazia ou credenciais inválidas.");
+        items = [...parsed, ...items];
+        saveState();
+        renderAll();
+        playChannel(parsed[0].id);
+        status.textContent = `Xtream conectado! ${parsed.length} streams carregados.`;
+        setTimeout(() => modal.classList.remove("open"), 700);
+      } catch (err) {
+        status.textContent = "Falha Xtream: " + err.message;
+      }
+    };
+
+    document.getElementById("clearListsBtn").onclick = () => {
+      localStorage.removeItem("prime_tv_items");
+      items = [...DEFAULT_ITEMS];
+      renderAll();
+      playChannel(items[0].id);
+    };
+
+    renderAll();
+    playChannel(activeId);
+  </script>
+</body>
+</html>
