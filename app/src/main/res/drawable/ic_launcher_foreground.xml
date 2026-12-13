@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left Floppy Caramel Ear -->
+    <path
+        android:fillColor="#A85D22"
+        android:pathData="M34,34 C24,35 20,52 24,64 C27,70 33,67 36,58 C38,50 38,40 34,34 Z" />
+    <!-- Right Floppy Caramel Ear -->
+    <path
+        android:fillColor="#A85D22"
+        android:pathData="M74,34 C84,35 88,52 84,64 C81,70 75,67 72,58 C70,50 70,40 74,34 Z" />
+    <!-- Head Base (Caramelo) -->
+    <path
+        android:fillColor="#D4843E"
+        android:pathData="M54,28 C38,28 31,40 31,55 C31,71 41,80 54,80 C67,80 77,71 77,55 C77,40 70,28 54,28 Z" />
+    <!-- Lighter Forehead & Cheeks Highlight -->
+    <path
+        android:fillColor="#E59B54"
+        android:pathData="M54,34 C43,34 37,43 37,55 C37,67 44,75 54,75 C64,75 71,67 71,55 C71,43 65,34 54,34 Z" />
+    <!-- Muzzle (Focinho Claro) -->
+    <path
+        android:fillColor="#F4C794"
+        android:pathData="M54,54 C45,54 40,60 41,68 C42,74 48,77 54,77 C60,77 66,74 67,68 C68,60 63,54 54,54 Z" />
+    <!-- Left Eye -->
+    <path
+        android:fillColor="#140D08"
+        android:pathData="M44,47 A3.5,3.5 0 1,1 43.9,47 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,46 A1,1 0 1,1 44.9,46 Z" />
+    <!-- Right Eye -->
+    <path
+        android:fillColor="#140D08"
+        android:pathData="M64,47 A3.5,3.5 0 1,1 63.9,47 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M65,46 A1,1 0 1,1 64.9,46 Z" />
+    <!-- Nose (Trufa Preta) -->
+    <path
+        android:fillColor="#1A110B"
+        android:pathData="M48,58 C48,55.5 60,55.5 60,58 C60,61.5 56.5,64 54,64 C51.5,64 48,61.5 48,58 Z" />
+    <!-- Smile & Tongue -->
+    <path
+        android:fillColor="#1A110B"
+        android:pathData="M53,64 L55,64 L55,69 L53,69 Z" />
+    <path
+        android:fillColor="#E05A6D"
+        android:pathData="M50,70 C50,75 58,75 58,70 Z" />
+</vector>
